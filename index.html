@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Tamia - Interactive Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Satisfy&display=swap');
+        
+        .cursive-font {
+            font-family: 'Satisfy', cursive;
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Lucide Icons as SVG components
+        const Home = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+        );
+        
+        const MapPin = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+        );
+        
+        const Phone = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+        );
+        
+        const Mail = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+        );
+        
+        const Facebook = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+            </svg>
+        );
+        
+        const Instagram = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+        );
+        
+        const Menu = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        );
+        
+        const X = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        );
+        
+        // Main App Component
+        function CafeTamiaApp() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [menuOpen, setMenuOpen] = useState(false);
+
+            const navigation = [
+                { id: 'home', label: 'Home', icon: Home },
+                { id: 'about', label: 'About' },
+                { id: 'menu', label: 'Menu', icon: Menu },
+                { id: 'location', label: 'Location', icon: MapPin },
+                { id: 'delivery', label: 'Delivery' },
+                { id: 'contact', label: 'Contact' },
+                { id: 'login', label: 'Login' }
+            ];
+
+            return (
+                <div className="min-h-screen bg-black text-white font-sans">
+                    {/* Mobile Menu Button */}
+                    <button
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        className="fixed top-4 left-4 z-50 p-2 text-yellow-500"
+                    >
+                        {menuOpen ? <X size={28} /> : <Menu size={28} />}
+                    </button>
+
+                    {/* Mobile Menu Overlay */}
+                    {menuOpen && (
+                        <div className="fixed inset-0 bg-black bg-opacity-95 z-40 flex items-center justify-center">
+                            <nav className="flex flex-col gap-6 text-center">
+                                {navigation.map(item => (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => {
+                                            setCurrentPage(item.id);
+                                            setMenuOpen(false);
+                                        }}
+                                        className="text-2xl text-yellow-500 hover:text-yellow-400 transition"
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                            </nav>
+                        </div>
+                    )}
+
+                    {/* Page Content */}
+                    <div className="pb-20">
+                        {currentPage === 'home' && <HomePage setCurrentPage={setCurrentPage} />}
+                        {currentPage === 'about' && <AboutPage />}
+                        {currentPage === 'menu' && <MenuPage />}
+                        {currentPage === 'location' && <LocationPage />}
+                        {currentPage === 'delivery' && <DeliveryPage />}
+                        {currentPage === 'contact' && <ContactPage setCurrentPage={setCurrentPage} />}
+                        {currentPage === 'login' && <LoginPage />}
+                    </div>
+
+                    {/* Bottom Navigation */}
+                    <nav className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 flex justify-around items-center h-16 z-30">
+                        {navigation.slice(0, 5).map(item => {
+                            const Icon = item.icon;
+                            return (
+                                <button
+                                    key={item.id}
+                                    onClick={() => setCurrentPage(item.id)}
+                                    className={`flex flex-col items-center gap-1 px-2 ${
+                                        currentPage === item.id ? 'text-yellow-500' : 'text-gray-400'
+                                    }`}
+                                >
+                                    {Icon && <Icon size={20} />}
+                                    <span className="text-xs">{item.label}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+                </div>
+            );
+        }
+
+        function HomePage({ setCurrentPage }) {
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Hero Section */}
+                    <div className="flex-1 flex items-center justify-center px-6 text-center">
+                        <div>
+                            <h1 className="text-5xl font-bold text-yellow-500 mb-4 cursive-font">
+                                Cafe Tamia
+                            </h1>
+                            <p className="text-gray-300 text-lg mb-8">
+                                Where warm interiors, soft lighting, and cozy details create the perfect place to relax.
+                            </p>
+                            <button
+                                onClick={() => setCurrentPage('menu')}
+                                className="bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-400 transition"
+                            >
+                                View Menu
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Features Grid */}
+                    <div className="px-6 pb-8 grid gap-6">
+                        <FeatureCard
+                            icon="🏪"
+                            title="Now Bigger Space"
+                            description="Enjoy a more spacious and comfortable area for studying, hanging out, or relaxing."
+                        />
+                        <FeatureCard
+                            icon="📶"
+                            title="Free Wi-Fi"
+                            description="Stay connected while enjoying your favorite coffee."
+                        />
+                        <FeatureCard
+                            icon="⚡"
+                            title="No Brownout"
+                            description="Reliable power supply for all your needs."
+                        />
+                    </div>
+                </div>
+            );
+        }
+
+        function AboutPage() {
+            return (
+                <div className="px-6 py-20">
+                    <h2 className="text-4xl font-bold text-yellow-500 mb-6 text-center">About Cafe Tamia</h2>
+                    <p className="text-gray-300 leading-relaxed mb-6">
+                        Step into Cafe Tamia — where warm interiors, soft lighting, and cozy details create the perfect place to relax. More than a cafe — Cafe Tamia's interiors are crafted for comfort, conversation, and unforgettable coffee moments.
+                    </p>
+                    
+                    {/* Image Placeholders */}
+                    <div className="grid grid-cols-1 gap-4 mt-8">
+                        <div className="bg-gray-800 rounded-lg h-48 flex items-center justify-center">
+                            <span className="text-gray-500">Cafe Interior</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-gray-800 rounded-lg h-32 flex items-center justify-center">
+                                <span className="text-gray-500 text-sm">Ambiance</span>
+                            </div>
+                            <div className="bg-gray-800 rounded-lg h-32 flex items-center justify-center">
+                                <span className="text-gray-500 text-sm">Details</span>
+                            </div>
+                        </div>
+                        <div className="bg-gray-800 rounded-lg h-48 flex items-center justify-center">
+                            <span className="text-gray-500">Storefront</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function MenuPage() {
+            const [cart, setCart] = useState([]);
+
+            const menuItems = [
+                {
+                    id: 1,
+                    name: 'Chocolate Latte',
+                    price: 95,
+                    category: 'Non-Coffee',
+                    description: 'Rich chocolate blended with smooth milk'
+                },
+                {
+                    id: 2,
+                    name: 'Matcha Latte',
+                    price: 95,
+                    category: 'Non-Coffee',
+                    description: 'Premium matcha with creamy milk'
+                },
+                {
+                    id: 3,
+                    name: 'Americano',
+                    price: 75,
+                    category: 'Coffee',
+                    description: 'Bold espresso with hot water'
+                },
+                {
+                    id: 4,
+                    name: 'Cappuccino',
+                    price: 85,
+                    category: 'Coffee',
+                    description: 'Espresso with steamed milk foam'
+                }
+            ];
+
+            const addToCart = (item) => {
+                setCart([...cart, item]);
+                alert(`${item.name} added to cart!`);
+            };
+
+            return (
+                <div className="px-6 py-20">
+                    <h2 className="text-4xl font-bold text-yellow-500 mb-2 text-center cursive-font">
+                        Non-Coffee
+                    </h2>
+                    <h3 className="text-2xl font-bold text-white mb-8 text-center">MUG FAVOURITES</h3>
+
+                    <div className="space-y-6">
+                        {menuItems.map(item => (
+                            <div key={item.id} className="bg-gray-900 rounded-lg overflow-hidden">
+                                <div className="bg-gray-800 h-48 flex items-center justify-center">
+                                    <span className="text-gray-500">{item.name} Image</span>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="text-xl font-semibold text-white mb-1">{item.name}</h4>
+                                    <p className="text-yellow-500 font-bold text-lg mb-3">₱{item.price}</p>
+                                    <p className="text-gray-400 text-sm mb-4">{item.description}</p>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => addToCart(item)}
+                                            className="flex-1 bg-yellow-500 text-black py-2 rounded font-semibold hover:bg-yellow-400 transition"
+                                        >
+                                            Add
+                                        </button>
+                                        <button className="flex-1 bg-gray-800 text-white py-2 rounded font-semibold hover:bg-gray-700 transition">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {cart.length > 0 && (
+                        <div className="fixed bottom-20 right-6 bg-yellow-500 text-black rounded-full w-12 h-12 flex items-center justify-center font-bold shadow-lg">
+                            {cart.length}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function LocationPage() {
+            return (
+                <div className="px-6 py-20">
+                    <h2 className="text-4xl font-bold text-yellow-500 mb-8 text-center">Visit Us at Cafe Tamia!</h2>
+
+                    <div className="space-y-8">
+                        <div>
+                            <h3 className="text-2xl font-bold text-yellow-500 mb-4">Google Maps</h3>
+                            <div className="bg-gray-800 rounded-lg overflow-hidden">
+                                <div className="h-64 flex items-center justify-center relative">
+                                    <MapPin className="text-red-500" size={48} />
+                                    <div className="absolute top-4 left-4 bg-white text-black p-2 rounded text-sm">
+                                        <div className="font-bold">Cafe Tamia</div>
+                                        <button className="text-blue-600 text-xs">View larger map</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="text-gray-400 text-sm mt-2">Near Lavina General Hospital Inc, Valencia, Bukidnon</p>
+                        </div>
+
+                        <div>
+                            <h3 className="text-2xl font-bold text-yellow-500 mb-4">OpenStreetMap (Leaflet)</h3>
+                            <div className="bg-gray-800 rounded-lg overflow-hidden">
+                                <div className="h-64 flex items-center justify-center relative">
+                                    <MapPin className="text-blue-500" size={48} />
+                                    <div className="absolute top-4 right-4 bg-white text-black px-3 py-2 rounded text-sm font-semibold">
+                                        Lotus Inn
+                                    </div>
+                                    <div className="absolute bg-white text-black p-2 rounded text-sm shadow-lg">
+                                        <div className="font-bold mb-1">Cafe Tamia</div>
+                                        <button className="text-blue-600 text-xs">Visit us here!</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="text-gray-400 text-sm mt-2">Andres Bonifacio Street, San Agustin Institute area</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function DeliveryPage() {
+            return (
+                <div className="px-6 py-20">
+                    <h2 className="text-4xl font-bold text-yellow-500 mb-8 text-center">FOR DELIVERIES:</h2>
+
+                    <div className="space-y-6 text-center mb-12">
+                        <div>
+                            <h3 className="text-yellow-500 text-xl font-bold mb-2">DISPATCH:</h3>
+                            <a href="tel:+639513802725" className="text-2xl font-bold text-white hover:text-yellow-500">
+                                +639513802725
+                            </a>
+                        </div>
+
+                        <div>
+                            <h3 className="text-yellow-500 text-xl font-bold mb-2">STORE NUMBER:</h3>
+                            <a href="tel:+639657517380" className="text-2xl font-bold text-white hover:text-yellow-500">
+                                +639657517380
+                            </a>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center mb-8">
+                        <MapPin className="text-red-500" size={120} />
+                    </div>
+
+                    <h3 className="text-xl text-yellow-500 text-center font-semibold">
+                        Bringing Cafe Tamia to Your Doorstep.
+                    </h3>
+
+                    <div className="mt-12 bg-gray-900 rounded-lg p-6">
+                        <h4 className="text-yellow-500 font-bold mb-4">Scan to Pay via GCash</h4>
+                        <div className="bg-blue-600 rounded-lg p-6 text-center">
+                            <div className="bg-white p-4 rounded-lg inline-block mb-4">
+                                <div className="w-48 h-48 bg-gray-200 flex items-center justify-center">
+                                    <span className="text-gray-500 text-sm">QR Code</span>
+                                </div>
+                            </div>
+                            <p className="text-xs text-gray-300">Transfer fees may apply.</p>
+                            <p className="font-bold text-lg mt-2">VE*****A AN***A S.</p>
+                            <p className="text-sm">Mobile No: +63 965 751 ****</p>
+                            <p className="text-xs mt-1">User ID: **********7GTOK8</p>
+                        </div>
+                        <p className="text-center mt-4 text-yellow-500">Thank You!</p>
+                    </div>
+                </div>
+            );
+        }
+
+        function ContactPage({ setCurrentPage }) {
+            return (
+                <div className="min-h-screen flex items-center justify-center px-6">
+                    <div className="w-full max-w-md">
+                        <h2 className="text-4xl font-bold text-yellow-500 mb-12 text-center">Contact Us</h2>
+
+                        <div className="space-y-6 text-center">
+                            <div className="flex justify-center gap-8 mb-8">
+                                <a href="https://facebook.com" className="text-white hover:text-yellow-500 transition">
+                                    <Facebook size={32} />
+                                </a>
+                                <a href="https://instagram.com" className="text-white hover:text-yellow-500 transition">
+                                    <Instagram size={32} />
+                                </a>
+                            </div>
+
+                            <a href="tel:+639657517380" className="flex items-center justify-center gap-3 text-white hover:text-yellow-500 transition text-xl">
+                                <Phone size={24} />
+                                <span>+639657517380</span>
+                            </a>
+
+                            <a href="mailto:cafetamia30@gmail.com" className="flex items-center justify-center gap-3 text-white hover:text-yellow-500 transition text-xl">
+                                <Mail size={24} />
+                                <span>cafetamia30@gmail.com</span>
+                            </a>
+                        </div>
+
+                        <div className="mt-16 text-center text-gray-500 text-sm">
+                            <p>© 2025 Cafe Tamia | <button onClick={() => setCurrentPage('home')} className="text-yellow-500 hover:underline">Back to Home</button></p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function LoginPage() {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [remember, setRemember] = useState(false);
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                alert('Login functionality would connect to backend');
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center px-6">
+                    <div className="w-full max-w-md border-2 border-gray-700 rounded-lg p-8 bg-gradient-to-br from-gray-900 to-black">
+                        <form onSubmit={handleLogin} className="space-y-6">
+                            <div>
+                                <div className="flex items-center gap-3 border-b border-gray-600 pb-2">
+                                    <Mail size={20} className="text-gray-400" />
+                                    <input
+                                        type="email"
+                                        placeholder="Email ID"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        className="flex-1 bg-transparent text-white placeholder-gray-400 outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center gap-3 border-b border-gray-600 pb-2">
+                                    <span className="text-gray-400 text-xl">🔒</span>
+                                    <input
+                                        type="password"
+                                        placeholder="Password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        className="flex-1 bg-transparent text-white placeholder-gray-400 outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm">
+                                <label className="flex items-center gap-2 text-gray-400 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={remember}
+                                        onChange={(e) => setRemember(e.target.checked)}
+                                        className="w-4 h-4"
+                                    />
+                                    <span>Remember me</span>
+                                </label>
+                                <button type="button" className="text-gray-400 hover:text-yellow-500 italic">
+                                    Forgot Password?
+                                </button>
+                            </div>
+
+                            <button
+                                type="submit"
+                                className="w-full bg-yellow-500 text-black font-bold py-3 rounded-lg hover:bg-yellow-400 transition"
+                            >
+                                LOGIN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        function FeatureCard({ icon, title, description }) {
+            return (
+                <div className="bg-gray-900 rounded-lg p-6 text-center">
+                    <div className="text-5xl mb-4">{icon}</div>
+                    <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
+                    <p className="text-gray-400">{description}</p>
+                </div>
+            );
+        }
+        
+        // Render the app
+        ReactDOM.render(<CafeTamiaApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
